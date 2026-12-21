@@ -17,6 +17,10 @@ describe("background config", () => {
     expect(BACKGROUND_CONFIG.maxExtensionLength).toBe(5);
   });
 
+  it("spends a second clearing a leftover filename listener", () => {
+    expect(BACKGROUND_CONFIG.leftoverListenerMs).toBe(1000);
+  });
+
   it("keeps an address's name by these rules", () => {
     expect(BACKGROUND_CONFIG.originalNames).toEqual({
       minLetters: 2,

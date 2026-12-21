@@ -9,12 +9,16 @@ export const UNIQUIFY = "uniquify";
 export const IN_PROGRESS = "in_progress";
 export const COMPLETE = "complete";
 
-// Chromium ignores an answer to onDeterminingFilename only when its filename
-// is empty and its conflict action is uniquify (DeterminerCallback in
-// chrome/browser/extensions/api/downloads/downloads_api.cc). Any other empty
-// answer, including suggest() with nothing, counts as naming the file "".
-const NO_OPINION_FILENAME = "";
+// The one answer to onDeterminingFilename that Chrome skips. There is no
+// proper way to say "no opinion": staying silent, suggest() with nothing and an
+// empty filename all reach Chromium with no conflict action, which counts as
+// naming the file "" and beats the name another extension chose. A filename
+// that is not safe to save under is blanked by Chromium after the conflict
+// action has been read, and blank with uniquify is what it ignores
+// (DeterminerCallback in
+// chrome/browser/extensions/api/downloads/downloads_api.cc).
+const UNSAFE_FILENAME = "..";
 export const NO_OPINION = {
-  filename: NO_OPINION_FILENAME,
+  filename: UNSAFE_FILENAME,
   conflictAction: UNIQUIFY,
 } as const;
