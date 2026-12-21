@@ -53,11 +53,22 @@ function fakeChrome() {
   };
 }
 
-async function load() {
+// Long enough for the listening at the start to be over.
+const STARTED_MS = 1000;
+
+async function start() {
   vi.resetModules();
   const chrome = fakeChrome();
   vi.stubGlobal("chrome", chrome);
   await import("../../src/background/main");
+  return chrome;
+}
+
+async function load() {
+  vi.useFakeTimers({ toFake: ["setTimeout"] });
+  const chrome = await start();
+  vi.advanceTimersByTime(STARTED_MS);
+  vi.useRealTimers();
   return chrome;
 }
 
@@ -149,6 +160,22 @@ describe("service worker", () => {
     expect(chrome.downloads.onDeterminingFilename.listeners).toEqual([]);
   });
 
+  it("answers the download that woke it before it stops listening", async () => {
+    const chrome = await start();
+    const suggest = vi.fn();
+
+    chrome.downloads.onDeterminingFilename.fire(
+      { byExtensionId: "ext", url: "https://x.com/left-behind.jpg" },
+      suggest,
+    );
+
+    expect(suggest).toHaveBeenCalledWith({
+      filename: "..",
+      conflictAction: "uniquify",
+    });
+    expect(chrome.downloads.onDeterminingFilename.listeners).toHaveLength(1);
+  });
+
   it("stops listening for download names once its own is named", async () => {
     const chrome = await load();
 
@@ -179,7 +206,7 @@ describe("service worker", () => {
     );
 
     expect(suggest).toHaveBeenCalledWith({
-      filename: "",
+      filename: "..",
       conflictAction: "uniquify",
     });
     expect(chrome.downloads.onDeterminingFilename.listeners).toHaveLength(1);

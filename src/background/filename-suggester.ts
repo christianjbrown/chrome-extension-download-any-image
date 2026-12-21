@@ -16,7 +16,7 @@ export type Suggest = (suggestion: {
 
 // Chrome only asks while one of this extension's downloads is waiting for a
 // name (see FilenameListening), but any other download that starts meanwhile
-// is asked about too. Those get an explicit no opinion, which Chrome skips,
+// is asked about too. Those get NO_OPINION, the one answer Chrome skips,
 // rather than silence, which Chrome reads as a suggestion of no name at all.
 export class FilenameSuggester {
   constructor(

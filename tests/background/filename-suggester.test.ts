@@ -74,7 +74,7 @@ describe("FilenameSuggester", () => {
     suggester.suggest(item, suggest);
 
     expect(suggest).toHaveBeenCalledExactlyOnceWith({
-      filename: "",
+      filename: "..",
       conflictAction: "uniquify",
     });
     expect(chooser.choose).not.toHaveBeenCalled();
@@ -95,7 +95,7 @@ describe("FilenameSuggester", () => {
       conflictAction: "uniquify",
     });
     expect(second).toHaveBeenCalledWith({
-      filename: "",
+      filename: "..",
       conflictAction: "uniquify",
     });
   });

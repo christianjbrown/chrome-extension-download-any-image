@@ -48,6 +48,7 @@ import {
   TiffType,
   WebpType,
 } from "./image-types";
+import { LeftoverListener } from "./leftover-listener";
 import { MeaningfulNames } from "./meaningful-names";
 import { NavigationReset } from "./navigation-reset";
 import { UrlOriginalNames } from "./original-name";
@@ -99,16 +100,19 @@ const picker = new TabPicker(
   new CrosshairCursor(chrome.scripting),
 );
 // Chrome's filename listener is only registered while one of this
-// extension's downloads is waiting for a name. The suggester it calls is built
+// extension's downloads is waiting for a name, and for a moment at the start.
+// The suggester it calls is built
 // below, from the names that hold it.
-const names = new PendingNames(
-  new FilenameListening(
-    chrome.downloads.onDeterminingFilename,
-    (item: chrome.downloads.DownloadItem, suggest: Suggest) => {
-      suggester.suggest(item, suggest);
-    },
-  ),
+const listening = new FilenameListening(
+  chrome.downloads.onDeterminingFilename,
+  (item: chrome.downloads.DownloadItem, suggest: Suggest) => {
+    suggester.suggest(item, suggest);
+  },
 );
+const names = new PendingNames(listening);
+const leftoverListener = new LeftoverListener(listening, (callback) => {
+  setTimeout(callback, BACKGROUND_CONFIG.leftoverListenerMs);
+});
 const toggle = new ToggleController(picker, indicator, errors);
 const reports = new PickReports(
   picker,
@@ -182,6 +186,8 @@ chrome.runtime.onMessage.addListener((message, sender, reply) =>
 chrome.tabs.onUpdated.addListener((tabId, change) => {
   void navigation.changed(tabId, change);
 });
+// Before the first await, so Chrome finds a listener for the event that woke it.
+leftoverListener.clear();
 // Chrome starts with no offscreen document, and nothing else wakes the service
 // worker then.
 chrome.runtime.onStartup.addListener(() => {
