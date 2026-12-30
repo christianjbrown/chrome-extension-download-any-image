@@ -164,7 +164,7 @@ const session = new PickSession(
         look,
       ),
     }),
-    new BackgroundClient(chrome.runtime),
+    new BackgroundClient(chrome.runtime, console),
     () => document.title,
   ),
 );

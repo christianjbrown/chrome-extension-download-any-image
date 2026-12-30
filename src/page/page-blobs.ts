@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { BlobAccess, BlobLike } from "./image-reading";
 
 // What the person is told when the browser cannot read a blob's bytes.
@@ -42,7 +43,7 @@ export class PageBlobs implements BlobAccess {
         this.loaded(reader.result, resolve, reject);
       };
       reader.onerror = () => {
-        reject(new Error(UNREADABLE));
+        reject(new UserFacingError(UNREADABLE));
       };
       reader.readAsDataURL(blob);
     });
@@ -54,6 +55,6 @@ export class PageBlobs implements BlobAccess {
       resolve(result);
       return;
     }
-    reject(new Error(UNREADABLE));
+    reject(new UserFacingError(UNREADABLE));
   }
 }

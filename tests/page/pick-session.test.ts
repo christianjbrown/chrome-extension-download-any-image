@@ -170,7 +170,7 @@ describe("a pick session with every part", () => {
     window.fire("click", pointer());
 
     await vi.waitFor(() => {
-      expect(reporter.failed).toHaveBeenCalledWith("tainted");
+      expect(reporter.failed).toHaveBeenCalledWith(new Error("tainted"));
     });
   });
 

@@ -151,7 +151,7 @@ describe("page script", () => {
       expect(sendMessage).toHaveBeenCalledWith({
         target: "background",
         type: "failed",
-        error: "The image could not be read",
+        sentence: "The image could not be read",
       });
     });
   });

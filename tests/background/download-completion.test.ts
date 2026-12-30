@@ -43,7 +43,10 @@ describe("DownloadWatcher", () => {
       error: { current: "SERVER_FORBIDDEN" },
     });
 
-    await expect(done).rejects.toThrow("SERVER_FORBIDDEN");
+    await expect(done).rejects.toMatchObject({
+      message: "Chrome stopped the download",
+      cause: "SERVER_FORBIDDEN",
+    });
     expect(downloads.listeners.size).toBe(0);
   });
 
@@ -53,6 +56,6 @@ describe("DownloadWatcher", () => {
 
     downloads.fire({ id: 3, state: { current: "interrupted" } });
 
-    await expect(done).rejects.toThrow("Download interrupted");
+    await expect(done).rejects.toThrow("Chrome stopped the download");
   });
 });

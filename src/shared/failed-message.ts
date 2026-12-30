@@ -8,7 +8,8 @@ export const FAILED = "failed";
 export interface FailedMessage {
   target: typeof BACKGROUND;
   type: typeof FAILED;
-  error: string;
+  // Written for the person. Missing when the page had nothing written for them.
+  sentence?: string | undefined;
 }
 
 // A failed pick, and why.
@@ -20,7 +21,11 @@ export class FailedGuard implements MessageGuard<FailedMessage> {
   admits(message: unknown): message is FailedMessage {
     return (
       isMessageOf(message, BACKGROUND, this.type) &&
-      isShortText(message.error, this.maxText)
+      this.admitsSentence(message.sentence)
     );
+  }
+
+  private admitsSentence(sentence: unknown): boolean {
+    return sentence === undefined || isShortText(sentence, this.maxText);
   }
 }

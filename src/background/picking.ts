@@ -58,7 +58,7 @@ export interface DisarmedOutcome {
 
 // The page in a tab could not read the picture.
 export interface FailedOutcome {
-  failed(tabId: number, error: string): Promise<void>;
+  failed(tabId: number, sentence: string | undefined): Promise<void>;
 }
 
 // How a click in a tab turned out, as the page reports it.

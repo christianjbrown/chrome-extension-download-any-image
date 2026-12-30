@@ -242,12 +242,25 @@ describe("service worker", () => {
   it("shows the page's reason when reading the image failed", async () => {
     const chrome = await load();
 
-    fromPage(chrome, { type: "failed", error: "tainted" });
+    fromPage(chrome, { type: "failed", sentence: "tainted" });
 
     await vi.waitFor(() => {
       expect(chrome.action.setTitle).toHaveBeenCalledWith({
         tabId: 6,
         title: "Download failed: tainted",
+      });
+    });
+  });
+
+  it("never shows what an unmarked failure said", async () => {
+    const chrome = await load();
+
+    fromPage(chrome, { type: "failed", error: "TypeError: at content.js:1" });
+
+    await vi.waitFor(() => {
+      expect(chrome.action.setTitle).toHaveBeenCalledWith({
+        tabId: 6,
+        title: "Download failed: Something went wrong, please try again",
       });
     });
   });

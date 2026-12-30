@@ -1,3 +1,4 @@
+import { GENERIC_SENTENCE } from "../shared/plain-words";
 import { ERROR, IDLE_STATE } from "./button-states";
 import type { OutcomeIndicator } from "./pick-indicator";
 import type {
@@ -35,8 +36,11 @@ export class PickReports implements PickOutcomes {
     await this.indicator.show(tabId, IDLE_STATE);
   }
 
-  async failed(tabId: number, error: string): Promise<void> {
+  async failed(tabId: number, sentence: string | undefined): Promise<void> {
     await this.picker.disarm(tabId);
-    await this.indicator.show(tabId, { kind: ERROR, reason: error });
+    await this.indicator.show(tabId, {
+      kind: ERROR,
+      reason: sentence ?? GENERIC_SENTENCE,
+    });
   }
 }

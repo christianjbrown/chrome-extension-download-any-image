@@ -168,13 +168,14 @@ describe("the background's guards", () => {
   );
 
   it.each([
-    ["a reason", "it broke", true],
-    ["no reason", undefined, false],
+    ["a sentence", "it broke", true],
+    ["no sentence", undefined, true],
+    ["a number", 7, false],
     ["a novel", "x".repeat(2001), false],
-  ])("checks a failure with %s", (_what, error, accepted) => {
-    expect(backgroundGuards.failed.admits(message("failed", { error }))).toBe(
-      accepted,
-    );
+  ])("checks a failure with %s", (_what, sentence, accepted) => {
+    expect(
+      backgroundGuards.failed.admits(message("failed", { sentence })),
+    ).toBe(accepted);
   });
 
   it.each(["light", "dark"])("accepts a %s colour scheme", (scheme) => {

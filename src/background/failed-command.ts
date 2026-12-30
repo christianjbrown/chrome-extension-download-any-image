@@ -12,6 +12,6 @@ export class FailedCommand implements Command<FailedMessage> {
   ) {}
 
   handle(message: FailedMessage, sender: Sender): Promise<void> {
-    return this.outcomes.failed(this.tabs.tabOf(sender), message.error);
+    return this.outcomes.failed(this.tabs.tabOf(sender), message.sentence);
   }
 }
