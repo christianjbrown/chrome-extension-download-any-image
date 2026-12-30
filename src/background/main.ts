@@ -89,12 +89,15 @@ const schemeDocument = new SchemeDocument(
   chrome.runtime,
   OFFSCREEN_DOCUMENT_FILE,
 );
-const errors = new ChromeErrorExplainer([
-  new OwnPageRefusal(),
-  new WebStoreRefusal(),
-  new FileUrlRefusal(),
-  new ActiveTabRefusal(),
-]);
+const errors = new ChromeErrorExplainer(
+  [
+    new OwnPageRefusal(),
+    new WebStoreRefusal(),
+    new FileUrlRefusal(),
+    new ActiveTabRefusal(),
+  ],
+  console,
+);
 const picker = new TabPicker(
   new PageScript(chrome.scripting, chrome.tabs, PAGE_SCRIPT_FILE),
   new CrosshairCursor(chrome.scripting),

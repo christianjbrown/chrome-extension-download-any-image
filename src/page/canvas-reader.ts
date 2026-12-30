@@ -1,3 +1,4 @@
+import { UserFacingError } from "../shared/plain-words";
 import type { CANVAS_SOURCE } from "./canvas-source";
 import type { ImageSourceOf } from "./image-source";
 import type { SourceReader } from "./image-reading";
@@ -17,8 +18,8 @@ export class CanvasReader implements SourceReader<
   read(source: ImageSourceOf<typeof CANVAS_SOURCE>): Promise<string> {
     try {
       return Promise.resolve(source.canvas.toDataURL(PNG));
-    } catch {
-      return Promise.reject(new Error(CANVAS_TAINTED));
+    } catch (cause) {
+      return Promise.reject(new UserFacingError(CANVAS_TAINTED, { cause }));
     }
   }
 }

@@ -1,4 +1,5 @@
 import { firstDefined } from "../shared/defined";
+import { UserFacingError } from "../shared/plain-words";
 import type { ImageSourceOf } from "./image-source";
 import type { URL_SOURCE } from "./url-source";
 import type {
@@ -36,8 +37,8 @@ export class BlobUrlReader implements UrlReader {
     let blob: BlobLike;
     try {
       blob = await this.blobs.fetch(url);
-    } catch {
-      throw new Error(BLOB_GONE);
+    } catch (cause) {
+      throw new UserFacingError(BLOB_GONE, { cause });
     }
     return this.blobs.toDataUrl(blob);
   }
@@ -52,7 +53,7 @@ export class UrlReaders implements SourceReader<
   read(source: ImageSourceOf<typeof URL_SOURCE>): Promise<string> {
     return (
       firstDefined(this.readers, (reader) => reader.read(source.url)) ??
-      Promise.reject(new Error(NOT_DOWNLOADABLE))
+      Promise.reject(new UserFacingError(NOT_DOWNLOADABLE))
     );
   }
 }

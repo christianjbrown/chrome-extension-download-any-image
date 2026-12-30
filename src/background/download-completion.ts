@@ -1,8 +1,9 @@
+import { UserFacingError } from "../shared/plain-words";
 import { COMPLETE, IN_PROGRESS } from "./download-terms";
 import type { DownloadCompletion } from "./picking";
 
-// What Chrome says when a download stops without giving a reason.
-const INTERRUPTED_MESSAGE = "Download interrupted";
+// What the person is told. Chrome's code for why goes along as the cause.
+const STOPPED = "Chrome stopped the download";
 
 interface DownloadDelta {
   id: number;
@@ -28,15 +29,12 @@ const endState = (state: string | undefined): string | undefined =>
 const chromeReason = (delta: DownloadDelta): string | undefined =>
   delta.error?.current;
 
-const reasonFor = (delta: DownloadDelta): string =>
-  chromeReason(delta) ?? INTERRUPTED_MESSAGE;
-
 function settle(state: string, delta: DownloadDelta, settling: Settling): void {
   if (state === COMPLETE) {
     settling.resolve();
     return;
   }
-  settling.reject(new Error(reasonFor(delta)));
+  settling.reject(new UserFacingError(STOPPED, { cause: chromeReason(delta) }));
 }
 
 export interface DownloadEvents {

@@ -51,7 +51,7 @@ export interface Clearing {
 export interface PickReporter {
   picked(url: string, title: string): void;
   disarmed(): void;
-  failed(error: string): void;
+  failed(error: unknown): void;
 }
 
 // Which presses and keys mean something to the picker, split by who asks.

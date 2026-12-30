@@ -5,6 +5,10 @@ import {
   OwnPageRefusal,
   WebStoreRefusal,
 } from "../../src/background/chrome-refusals";
+import {
+  GENERIC_SENTENCE,
+  UserFacingError,
+} from "../../src/shared/plain-words";
 
 // The refusals the service worker is wired with.
 const REFUSALS = [
@@ -36,24 +40,47 @@ describe("ChromeErrorExplainer", () => {
       "Either the 'activeTab' permission is required, or host permissions",
       "Click the button on the tab itself, then pick the image",
     ],
-    ["Something else", "Something else"],
   ])("explains %s", (message, explained) => {
-    expect(new ChromeErrorExplainer(REFUSALS).explain(new Error(message))).toBe(
-      explained,
+    const explainer = new ChromeErrorExplainer(REFUSALS, { error: vi.fn() });
+
+    expect(explainer.explain(new Error(message))).toBe(explained);
+  });
+
+  it.each([
+    new Error("NETWORK_FAILED"),
+    new TypeError("Cannot read properties of undefined"),
+    "Invalid filename at /tmp/x",
+  ])("keeps an unknown error to the console: %s", (error) => {
+    const log = { error: vi.fn() };
+
+    const shown = new ChromeErrorExplainer(REFUSALS, log).explain(error);
+
+    expect(shown).toBe(GENERIC_SENTENCE);
+    expect(log.error).toHaveBeenCalledWith(expect.any(String), error);
+  });
+
+  it("shows a sentence written for the person", () => {
+    const explainer = new ChromeErrorExplainer(REFUSALS, { error: vi.fn() });
+
+    expect(explainer.explain(new UserFacingError("Try another one"))).toBe(
+      "Try another one",
     );
   });
 
   it("explains only by the refusals it is given", () => {
-    const explainer = new ChromeErrorExplainer([
-      {
-        matches: (message: string) => message.startsWith("Nope"),
-        explanation: "Try again",
-      },
-    ]);
+    const explainer = new ChromeErrorExplainer(
+      [
+        {
+          matches: (message: string) => message.startsWith("Nope"),
+          explanation: "Try again",
+        },
+      ],
+      { error: vi.fn() },
+    );
 
     expect(explainer.explain(new Error("Nope, not today"))).toBe("Try again");
     expect(explainer.explain("Cannot access a chrome:// URL")).toBe(
-      "Cannot access a chrome:// URL",
+      GENERIC_SENTENCE,
     );
   });
 });

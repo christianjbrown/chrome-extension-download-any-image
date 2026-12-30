@@ -1,4 +1,5 @@
 import { PickReports } from "../../src/background/pick-reports";
+import { GENERIC_SENTENCE } from "../../src/shared/plain-words";
 import { fakeIndicator, fakePicker, plainErrors } from "./fakes";
 
 function setup() {
@@ -54,6 +55,17 @@ describe("PickReports", () => {
     expect(indicator.show).toHaveBeenCalledWith(9, {
       kind: "error",
       reason: "tainted",
+    });
+  });
+
+  it("says only that something went wrong when the page had no sentence", async () => {
+    const { indicator, reports } = setup();
+
+    await reports.failed(9, undefined);
+
+    expect(indicator.show).toHaveBeenCalledWith(9, {
+      kind: "error",
+      reason: GENERIC_SENTENCE,
     });
   });
 });

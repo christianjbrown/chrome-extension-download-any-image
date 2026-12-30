@@ -34,7 +34,7 @@ describe("the service worker's commands", () => {
       fromTab,
     );
     await new FailedCommand(reports, tabs).handle(
-      { target: "background", type: "failed", error: "no" },
+      { target: "background", type: "failed", sentence: "no" },
       fromTab,
     );
 

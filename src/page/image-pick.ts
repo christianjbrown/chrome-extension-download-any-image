@@ -1,4 +1,3 @@
-import { errorMessage } from "../shared/error-message";
 import type { ImageSource } from "./image-source";
 import type { ImageReading } from "./image-reading";
 import type { Locator } from "./locating";
@@ -35,7 +34,7 @@ export class ImagePick implements PickFlow {
       const url = await this.readers.read(source);
       this.reporter.picked(url, this.title());
     } catch (error) {
-      this.reporter.failed(errorMessage(error));
+      this.reporter.failed(error);
     }
   }
 }
